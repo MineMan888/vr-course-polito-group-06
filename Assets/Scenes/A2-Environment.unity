@@ -2713,7 +2713,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: a7727cff951bb1748b173ae2e2a9a200, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::LightingSceneLoader
-  lightingSceneName: A2-Lightning
+  lightingSceneName: A2-Lighting
   loadOnPlay: 1
 --- !u!1001 &829247230
 PrefabInstance:

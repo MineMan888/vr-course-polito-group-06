@@ -20,7 +20,7 @@ using UnityEditor.SceneManagement;
 public class LightingSceneLoader : MonoBehaviour
 {
     [Tooltip("Exact name of the lighting scene file, without the .unity extension.")]
-    [SerializeField] string lightingSceneName = "A2-Lightning";
+    [SerializeField] string lightingSceneName = "A2-Lighting";
 
     [Tooltip("When pressing Play, load the lighting scene if it is not already loaded.")]
     [SerializeField] bool loadOnPlay = true;
