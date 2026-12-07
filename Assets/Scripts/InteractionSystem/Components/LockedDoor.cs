@@ -5,7 +5,7 @@ using UnityEngine.Events;
 
 public class LockedDoor : MonoBehaviour
 {
-    [SerializeField] private string requiredId = "MainDoorKey";
+    [SerializeField] private string requiredId = "GarageKey";
     [SerializeField] private Transform doorPivot;
     [SerializeField] private float openAngle = 90f;
     [SerializeField] private float openSpeed = 3f;
@@ -25,7 +25,6 @@ public class LockedDoor : MonoBehaviour
         openRotation = closedRotation * Quaternion.Euler(0f, -openAngle, 0f);
     }
 
-    // Update is called once per frame
     private void Update()
     {
         Quaternion target = isOpen ? openRotation : closedRotation;
@@ -36,10 +35,12 @@ public class LockedDoor : MonoBehaviour
     {
         if(isOpen) return;
 
-        if(interactor.TryGetComponent(out PlayerInventory inventory) && inventory.HasKey(requiredId))
+        if(interactor.TryGetComponent(out PlayerCarry carry) && carry.CurrentItem is KeyPickup key && key.ItemId == requiredId)
         {
             isOpen = true;
             Debug.Log("Porta aperta");
+            carry.ReleaseItem();
+            key.Consume();
             OnOpened?.Invoke();
             Opened?.Invoke();
         }

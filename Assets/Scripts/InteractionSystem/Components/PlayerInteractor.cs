@@ -1,3 +1,4 @@
+using System;
 using UnityEngine;
 using UnityEngine.InputSystem;
 
@@ -8,6 +9,7 @@ public class PlayerInteractor : MonoBehaviour
     [SerializeField] Collider[] buffer = new Collider[32];
     [SerializeField] private InputActionReference interactAction;
     private IInteractable focused;
+    public event Action<IInteractable> FocusChanged;
 
     private void OnEnable()
     {
@@ -24,6 +26,9 @@ public class PlayerInteractor : MonoBehaviour
             interactAction.action.Disable();
             interactAction.action.performed -= OnInteract;
         }
+        if(focused as UnityEngine.Object != null) focused.OnFocusLost();
+        focused = null;
+        FocusChanged?.Invoke(null);
     }
     private void OnInteract(InputAction.CallbackContext context)
     {
@@ -67,6 +72,7 @@ public class PlayerInteractor : MonoBehaviour
             focused.OnFocusLost();
         focused = nearest;
         focused?.OnFocusGained();
+        FocusChanged?.Invoke(focused);
     }
     
 }

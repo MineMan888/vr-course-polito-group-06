@@ -1,18 +1,13 @@
 using UnityEngine;
 using UnityEngine.Events;
 
-public class KeyPickup : MonoBehaviour
+public class KeyPickup : CarryableItem
 {
-    [SerializeField] private string keyId = "MainDoorKey";
-    [SerializeField] private UnityEvent onPickedUp;
+    [SerializeField] private UnityEvent onUsed;
 
-    public void PickUp(GameObject interactor)
+    public void Consume()
     {
-        if (interactor.TryGetComponent(out PlayerInventory inventory))
-        {
-            inventory.AddKey(keyId);
-            onPickedUp?.Invoke();
-            Destroy(gameObject);
-        }
+        onUsed?.Invoke();
+        Destroy(gameObject);
     }
 }

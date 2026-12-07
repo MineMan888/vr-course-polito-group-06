@@ -15,20 +15,14 @@ public class BoxDropZone : MonoBehaviour
 
     public void PlaceBox(GameObject interactor)
     {
-        if(!interactor.TryGetComponent(out PlayerCarry carry) || !carry.IsHoldingBox)
+        if(!interactor.TryGetComponent(out PlayerCarry carry) || carry.CurrentItem is not BoxPickUp)
         {
             Debug.Log("Non hai casse da poggiare");
             onNoBoxHeld?.Invoke();
             return;
         }
 
-        if(placePoints != null && placePoints.Length > 0 && placedCount >= placePoints.Length)
-        {
-            Debug.Log("La zone è piena!");
-            return;
-        }
-
-        BoxPickUp box = carry.ReleaseBox();
+        BoxPickUp box = (BoxPickUp) carry.ReleaseItem();
         Transform target = (placePoints != null && placePoints.Length > 0)
             ? placePoints[placedCount]
             : transform;
@@ -36,7 +30,13 @@ public class BoxDropZone : MonoBehaviour
         box.PlaceAt(target, allowPickUpAgain);
         placedCount++;
 
-        Debug.Log($"Cassa poggiata! Totale{placedCount}");
+        if(placePoints != null && placePoints.Length > 0 && placedCount >= placePoints.Length)
+        {
+            if(TryGetComponent(out Interactable zoneInteractable)) zoneInteractable.SetEnabled(false);
+            return;
+        }
+
+        Debug.Log($"Cassa poggiata! Totale {placedCount}");
         onBoxPlaced?.Invoke();
         BoxPlaced?.Invoke(placedCount);
     }

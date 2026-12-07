@@ -4,22 +4,22 @@ public class PlayerCarry : MonoBehaviour
 {
     [SerializeField] private Transform holdPoint;
 
-    public BoxPickUp CurrentBox {get; private set;}
-    public bool IsHoldingBox => CurrentBox != null;
+    public CarryableItem CurrentItem {get; private set;}
+    public bool IsHoldingItem => CurrentItem != null;
 
-    public bool TryPickUp(BoxPickUp box)
+    public bool TryPickUp(CarryableItem item)
     {
-        if (IsHoldingBox || holdPoint == null) return false;
+        if (IsHoldingItem || holdPoint == null) return false;
 
-        CurrentBox = box;
-        box.AttachTo(holdPoint);
+        CurrentItem = item;
+        item.AttachTo(holdPoint);
         return true;
     }
 
-    public BoxPickUp ReleaseBox()
+    public CarryableItem ReleaseItem()
     {
-        BoxPickUp box = CurrentBox;
-        CurrentBox = null;
-        return box;
+        CarryableItem item = CurrentItem;
+        CurrentItem = null;
+        return item;
     }
 }
