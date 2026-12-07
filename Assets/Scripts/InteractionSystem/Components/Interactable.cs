@@ -3,16 +3,17 @@ using UnityEngine.Events;
 
 public class Interactable : MonoBehaviour, IInteractable
 {
-    [SerializeField] private string displayName = "Press E to pick up";
+    [SerializeField] private string displayName = "Press E";
     [SerializeField] private bool isEnabled = true;
-    [SerializeField] private UnityEvent onInteract; 
+    [SerializeField] private UnityEvent<GameObject> onInteract;
+    [SerializeField] private float outlineWidth = 5f;
     private Outline outline;
     private void Awake()
     {
         outline = gameObject.AddComponent<Outline>();
         outline.OutlineMode = Outline.Mode.OutlineVisible;
         outline.OutlineColor = Color.yellow;
-        outline.OutlineWidth = 1f;
+        outline.OutlineWidth = outlineWidth;
         outline.enabled = false;
     }
     public string DisplayName => displayName;
@@ -21,7 +22,7 @@ public class Interactable : MonoBehaviour, IInteractable
 
     public void Interact()
     {
-        onInteract?.Invoke();
+        onInteract?.Invoke(gameObject);
     }
 
     public void OnFocusGained()
@@ -32,5 +33,18 @@ public class Interactable : MonoBehaviour, IInteractable
     public void OnFocusLost()
     {
         outline.enabled = false;
+    }
+
+    public void Interact(GameObject interactor)
+    {
+        onInteract?.Invoke(interactor);
+    }
+    public void SetEnabled(bool value)
+    {
+        isEnabled = value;
+        if (!isEnabled)
+        {
+            OnFocusLost();
+        }
     }
 }

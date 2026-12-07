@@ -8,4 +8,5 @@ public interface IInteractable
     void Interact();
     void OnFocusGained();
     void OnFocusLost();
+    void Interact(GameObject interactor);
 }

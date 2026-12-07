@@ -5,14 +5,15 @@ TagManager:
   serializedVersion: 3
   tags:
   - Light
+  - Interactable
   layers:
   - Default
   - TransparentFX
   - Ignore Raycast
-  - 
+  - Interactable
   - Water
   - UI
-  - 
+  - Player
   - 
   - 
   - 
