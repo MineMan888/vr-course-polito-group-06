@@ -9,6 +9,7 @@ public class BoxDropZone : MonoBehaviour
 
     [SerializeField] private UnityEvent onBoxPlaced;
     [SerializeField] private UnityEvent onNoBoxHeld;
+    [SerializeField] private UnityEvent onBoxCompleted;
 
     public event Action<int> BoxPlaced;
     private int placedCount = 0;
@@ -33,6 +34,7 @@ public class BoxDropZone : MonoBehaviour
         if(placePoints != null && placePoints.Length > 0 && placedCount >= placePoints.Length)
         {
             if(TryGetComponent(out Interactable zoneInteractable)) zoneInteractable.SetEnabled(false);
+            onBoxCompleted?.Invoke();
             return;
         }
 

@@ -6,6 +6,7 @@ public class PlayerFootsteps : MonoBehaviour
     [SerializeField] private AudioSource footstepAudio;
     [SerializeField] private float walkInterval = 0.45f;
     [SerializeField] private float runInterval = 0.28f;
+    [SerializeField] private float runThreshold = 8.5f;
 
     private CharacterController controller;
     private float stepTimer;
@@ -15,7 +16,7 @@ public class PlayerFootsteps : MonoBehaviour
         controller = GetComponent<CharacterController>();
     }
 
-    void LateUpdate()
+    void Update()
     {
         Vector3 velocity = controller.velocity;
         velocity.y = 0;
@@ -28,10 +29,10 @@ public class PlayerFootsteps : MonoBehaviour
             return;
         }
 
-        if (footstepAudio == null)
+        if (footstepAudio == null || footstepAudio.clip == null)
             return;
 
-        float interval = speed > 7f
+        float interval = speed > runThreshold
             ? runInterval
             : walkInterval;
 
@@ -39,7 +40,7 @@ public class PlayerFootsteps : MonoBehaviour
 
         if (stepTimer <= 0f)
         {
-            footstepAudio.Play();
+            footstepAudio.PlayOneShot(footstepAudio.clip);
             stepTimer = interval;
         }
     }

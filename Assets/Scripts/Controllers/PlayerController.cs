@@ -25,19 +25,34 @@ public class PlayerController : MonoBehaviour {
     private Vector3 moveDirection = Vector3.zero;
     private float lookAngle = 0.0f;
 
-    void Start() {
+    void Awake()
+    {
         mainCamera = GetComponentInChildren<Camera>();
         characterController = GetComponent<CharacterController>();
 
         moveInput = InputSystem.actions.FindAction("Move");
         runInput = InputSystem.actions.FindAction("Sprint");
         jumpInput = InputSystem.actions.FindAction("Jump");
-        jumpInput.started += Jumped;
-
-        Cursor.lockState = CursorLockMode.Locked;
-        Cursor.visible = false;
 
         currentMoveSpeed = WalkSpeed;
+    }
+
+    void OnEnable()
+    {
+        if(jumpInput != null)
+            jumpInput.started += Jumped;
+    }
+
+    void OnDisable()
+    {
+        if(jumpInput!=null)
+            jumpInput.started -= Jumped;
+        jumped = false;
+    }
+
+    void Start() {
+        Cursor.lockState = CursorLockMode.Locked;
+        Cursor.visible = false;
     }
 
     void Update() {
