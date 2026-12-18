@@ -10,7 +10,7 @@ public abstract class CarryableItem : MonoBehaviour
 
     protected Interactable interactable;
     private Collider[] colliders;
-    private Rigidbody rb;
+    protected Rigidbody rb;
 
     public string ItemId => itemId;
 

@@ -1,8 +1,8 @@
 using UnityEngine;
 using UnityEngine.InputSystem;
-
 [RequireComponent(typeof(CharacterController))]
 
+[RequireComponent(typeof(PlayerCarry))]
 public class PlayerController : MonoBehaviour {
     [SerializeField] private float WalkSpeed = 5.5f;
     [SerializeField] private float RunSpeed = 9.0f;
@@ -12,13 +12,16 @@ public class PlayerController : MonoBehaviour {
 
     [SerializeField] private float LookSensitivity = 0.2f;
     [SerializeField] private float LookAngleLimit = 90.0f;
+    [SerializeField] private float ThrowForce = 6f;
 
     private Camera mainCamera;
     private CharacterController characterController;
+    private PlayerCarry playerCarry;
 
     private InputAction moveInput;
     private InputAction runInput;
     private InputAction jumpInput;
+    private InputAction throwInput;
     private bool jumped = false;
 
     private float currentMoveSpeed = 0.0f;
@@ -29,10 +32,12 @@ public class PlayerController : MonoBehaviour {
     {
         mainCamera = GetComponentInChildren<Camera>();
         characterController = GetComponent<CharacterController>();
+        playerCarry = GetComponent<PlayerCarry>();
 
         moveInput = InputSystem.actions.FindAction("Move");
         runInput = InputSystem.actions.FindAction("Sprint");
         jumpInput = InputSystem.actions.FindAction("Jump");
+        throwInput = InputSystem.actions.FindAction("Throw");
 
         currentMoveSpeed = WalkSpeed;
     }
@@ -41,6 +46,8 @@ public class PlayerController : MonoBehaviour {
     {
         if(jumpInput != null)
             jumpInput.started += Jumped;
+        if(throwInput != null)
+            throwInput.performed += OnThrow;
     }
 
     void OnDisable()
@@ -48,6 +55,8 @@ public class PlayerController : MonoBehaviour {
         if(jumpInput!=null)
             jumpInput.started -= Jumped;
         jumped = false;
+        if(throwInput!=null)
+            throwInput.performed -= OnThrow;
     }
 
     void Start() {
@@ -102,5 +111,13 @@ public class PlayerController : MonoBehaviour {
 
         mainCamera.transform.localRotation = Quaternion.Euler(lookAngle, 0, 0);
         transform.rotation *= Quaternion.Euler(0, mouseDelta.x * LookSensitivity, 0);
+    }
+
+    private void OnThrow(InputAction.CallbackContext _)
+    {
+        if(playerCarry.CurrentItem is not GrapeBunch) return;
+        GrapeBunch grape = (GrapeBunch) playerCarry.CurrentItem; 
+        playerCarry.ReleaseItem();
+        grape.Throw(mainCamera.transform.forward + Vector3.up * 0.25f, ThrowForce);
     }
 }

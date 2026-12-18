@@ -4,7 +4,7 @@ using UnityEngine.InputSystem;
 
 public class PlayerInteractor : MonoBehaviour
 {
-    [SerializeField] private float radius = 2.0f;
+    [SerializeField] private float radius = 0.8f;
     [SerializeField] private LayerMask interactableLayers;
     [SerializeField] Collider[] buffer = new Collider[32];
     [SerializeField] private InputActionReference interactAction;
