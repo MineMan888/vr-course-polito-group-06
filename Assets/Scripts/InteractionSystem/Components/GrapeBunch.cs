@@ -9,7 +9,16 @@ public class GrapeBunch : CarryableItem
      [SerializeField] private float throwOffset = 0.5f;
      [SerializeField] private bool isThrown = false;
 
-     public bool GetThrown => isThrown;
+    private AudioSource audioSource;
+
+    public bool GetThrown => isThrown;
+
+    protected override void Awake()
+    {
+        base.Awake();
+        audioSource = GetComponent<AudioSource>();
+    }
+
     public void Throw(Vector3 direction, float force)
     {
         transform.SetParent(null, true);
@@ -18,6 +27,7 @@ public class GrapeBunch : CarryableItem
         rb.AddForce(direction * force, ForceMode.Impulse);
         interactable.SetEnabled(true);
         isThrown = true;
+        PlayInteractionSound();
         onThrown?.Invoke();
     }
     public void Consume()
@@ -29,5 +39,12 @@ public class GrapeBunch : CarryableItem
     {
         base.AttachTo(HoldPoint);
         isThrown = false;
+        PlayInteractionSound();
+    }
+
+    private void PlayInteractionSound()
+    {
+        if (audioSource != null && audioSource.enabled)
+            audioSource.Play();
     }
 }
