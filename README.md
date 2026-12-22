@@ -51,6 +51,39 @@ Links to external assets:
 * **Brick Wall:** https://polyhaven.com/a/medieval_red_brick
 * **Torch:** https://skfb.ly/6SZXN
 
+## Assignment 3: Interaction
+
+**Scene to open:** `Assets/Scenes/A2/A2-Environment.unity` *(no standalone `A3-Interaction.unity` exists in this repo)*  
+**Setup:** Composition of scenes — opening `Assets/Scenes/A2/A2-Environment.unity` automatically loads `Assets/Scenes/A2/A2-Lighting.unity` additively on Play via `LightingSceneLoader` (and sets `A2-Lighting` as the active scene). When opening `Assets/Scenes/A4-Feedback.unity`, `EnvironmentSceneLoader` loads `A2-Environment`, which in turn loads `A2-Lighting`.  
+**Project type:** Desktop
+
+### Four decisions
+- **Sensor:** Overlap (`Physics.OverlapSphereNonAlloc` in `PlayerInteractor` with a 32-collider buffer, `radius = 2` on `Player` in `A2-Environment.unity`, default `0.8f` in script, filtered by the `Interactable` layer mask — layer 3, bitmask `8` — with `QueryTriggerInteraction.Collide`). It selects the nearest `IInteractable` where `CanInteract()` is true. A proximity sphere avoids requiring pixel-exact aiming at small objects (like keys) and avoids per-frame allocations. (Separately, `GrapeTrigger` uses a trigger collider's `OnTriggerEnter` to catch thrown grape bunches.)
+- **Signifier:** Outline + UI prompt. Focusing an object enables a yellow `QuickOutline` (`Outline.Mode.OutlineVisible`, width `5` on keys/doors/grapes, `10` on `palet_interior`, `20` on wooden crates) and fires `PlayerInteractor.FocusChanged` so `InteractionPromptUI` displays the target's `DisplayName` (e.g., `Press [E] to pick up`, `Press [E] to open`, `Press [E] to drop box`, `Press E`). Both clearly signal interactability in first-person exploration without a persistent center reticle.
+- **Contract:** Interface `IInteractable` (`Assets/Scripts/InteractionSystem/Interfaces/IInteractable.cs`), exposing `transform`, `DisplayName`, `CanInteract()`, `Interact()`, `Interact(GameObject interactor)`, `OnFocusGained()`, and `OnFocusLost()`. The `Interactable` component implements it and delegates behavior via `UnityEvent<GameObject> onInteract`. Portable objects also share the abstract base class `CarryableItem` (`Assets/Scripts/InteractionSystem/Components/CarryableItem.cs`), extended by `KeyPickup`, `BoxPickUp`, and `GrapeBunch`.
+- **Feedback:** Mixed — physical reactions (attaching carried items to `holdPoint`, smoothly swinging doors open via `Quaternion.Slerp`, placing crates on the pallet) act as visual confirmation for successful actions, while `InteractionPromptUI.ShowFeedback` adds timed on-screen cues (`2 s`) for pickups and blocked actions (e.g., `"Garage key picked up"`, `"Stomping key picked up"`, `"You need the garage key"`, `"You need Stomping area key"`, `"No Boxes to Place"`). Audio cues were added on top of these events in Assignment 4.
+
+### Interactable objects (non-VR projects)
+| Object | Class | How to trigger it | What happens |
+| --- | --- | --- | --- |
+| `key` (`itemId = GarageKey`) | `Interactable`, `KeyPickup` | Proximity (`radius = 2`) + `Interact` (`E` / Gamepad North) | Attaches the key to the player's `holdPoint`, disables its physics/colliders and interaction, and shows `"Garage key picked up"` (plays `key.mp3` in A4). |
+| `key (1)` (`itemId = PigiaturaKey`) | `Interactable`, `KeyPickup` | Proximity (`radius = 2`) + `Interact` (`E` / Gamepad North) | Attaches the key to `holdPoint`, disables its physics/colliders and interaction, and shows `"Stomping key picked up"` (plays `key.mp3` in A4). |
+| `door` (`Door.002 (1)`, `requiredId = GarageKey`) | `Interactable`, `LockedDoor` | Proximity (`radius = 2`) + `Interact` (`E` / Gamepad North) | If holding `GarageKey`, destroys the key, disables the door's `Interactable`, and swings `doorPivot` open by `90°` (plays `solo-porta-aperta.mp3` in A4); otherwise shows `"You need the garage key"`. |
+| `door (1)` (`requiredId = PigiaturaKey`) | `Interactable`, `LockedDoor` | Proximity (`radius = 2`) + `Interact` (`E` / Gamepad North) | If holding `PigiaturaKey`, destroys the key, disables the door's `Interactable`, and swings `doorPivot` open by `-90°` (plays `solo-porta-aperta.mp3` in A4); otherwise shows `"You need Stomping area key"`. |
+| `woodenbox` (`itemId = Box1`), `woodenbox (1)`, `woodenbox (2)` | `Interactable`, `BoxPickUp` | Proximity (`radius = 2`) + `Interact` (`E` / Gamepad North) | Attaches the crate to `holdPoint` and disables its physics/colliders and interaction (plays `grab-crate.mp3` in A4 on pickup and placement). |
+| `palet_interior` | `Interactable`, `BoxDropZone` | Proximity (`radius = 2`) + `Interact` (`E` / Gamepad North) | If holding a `BoxPickUp`, snaps it to the next of 3 `placePoints`, re-enables physics, prevents re-pickup (`allowPickUpAgain = false`), and disables the drop zone once all 3 crates are placed (invoking `SetEnabled(true)` on `key (1)`); otherwise shows `"No Boxes to Place"`. |
+| `GrapeInteractable` + 4 `GrapeInteractable Variant` instances (`grapes 3D (5)`) *(added in A4)* | `Interactable`, `GrapeBunch` | Proximity (`radius = 2`) + `Interact` (`E`) to pick up; `Throw` (Left Click / `Enter`) to throw | Attaches the grape bunch to `holdPoint` on pickup; releases and launches it with an impulse (`ThrowForce = 6`) on throw, re-enabling physics and interaction. |
+| `Cylinder` (inside `WaterBucket`) *(added in A4)* | `GrapeTrigger` | Trigger proximity (`OnTriggerEnter`) with a thrown `GrapeBunch` | Invokes `onGrapeDelivered` and consumes (destroys) the thrown grape bunch. |
+
+### XR Interaction Toolkit interactions (VR projects only)
+N/A — Desktop project (`com.unity.xr.interaction.toolkit` is not installed).
+
+### Notes for the reviewer
+- There is no standalone `Assets/Scenes/A3-Interaction.unity` scene in this repository (neither on this branch nor on `origin/assignment-3`); the Assignment 3 interaction system lives in `Assets/Scenes/A2/A2-Environment.unity`, which loads `Assets/Scenes/A2/A2-Lighting.unity` additively on Play.
+- `PlayerCarry` supports holding only one `CarryableItem` at a time; trying to pick up another item while holding one logs `"Hai già qualcosa in mano!"` to the Console.
+- `BoxDropZone.onBoxCompleted` calls `SetEnabled(true)` on `key (1)` (`PigiaturaKey`), though `key (1)` currently starts with `isEnabled: 1` in `A2-Environment.unity`.
+- `GrapeInteractable*` and `GrapeTrigger` were added later during Assignment 4, while keys, doors, wooden crates, and the pallet drop zone come from Assignment 3.
+
 ## Assignment 4: Responsive Feedback
 
 **Scene to open:** `Assets/Scenes/A4-Feedback.unity`  
